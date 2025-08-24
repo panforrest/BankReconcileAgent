@@ -1,0 +1,66 @@
+Project Title
+Multi-Bank Statement Reconciliation Agent
+Project Goal
+Build a minimal, functional web application using Node.js, Express, and vanilla JavaScript that allows a user to upload multiple bank statement CSV files from different banks. The app will use an AI agent to parse and standardize the data from these varied formats, match transactions across accounts, and present a clean, reconciled report.
+Core Features
+File Upload: A web interface for users to select and upload multiple CSV files simultaneously.
+AI Parsing: An AI agent on the backend that intelligently reads the uploaded CSV files, identifies key columns (e.g., Date, Description, Amount), and normalizes the data into a single, consistent format regardless of the source bank (e.g., Chase, Citi, Wells Fargo).
+Transaction Matching: The backend will implement a transaction matching algorithm to identify and link corresponding debit/credit transactions across the uploaded statements. The algorithm should primarily use Amount and Date and optionally Description to find matches.
+Output Report: The reconciled report will be displayed on the web page as an interactive table, showing matched and unmatched transactions. The user should also have the option to download the final reconciled data as a new CSV.
+Technical Stack & Environment
+Backend: Node.js with Express.
+Frontend: Vanilla JavaScript, HTML, and CSS.
+AI Agent: The backend will use fetch to call the Gemini API (gemini-2.5-flash-preview-05-20) to perform the intelligent parsing and standardization.
+File Handling: Use the multer package for handling multi-file uploads.
+Project Structure
+The app should follow a standard Node.js Express project structure:
+server.js: The main Express server file.
+public/: A directory for all frontend files.
+index.html: The main user interface.
+style.css: Basic styles for a clean UI.
+script.js: The frontend logic for file uploads and displaying results.
+Detailed Instructions
+1. Backend (server.js)
+Set up a basic Express server.
+Configure multer to handle file uploads to a temporary directory.
+Create a POST endpoint /upload to receive the uploaded files.
+Inside the /upload endpoint, for each uploaded file:
+Read the file content.
+Create a detailed prompt for the Gemini API. The prompt should contain the raw CSV text and a request to return a JSON object with a specific schema. For example: "Given this CSV data from a bank statement, please parse it and return an array of JSON objects. Each object should have the properties: transactionDate (ISO format), description (string), and amount (number). Infer the column headers based on the content."
+Use fetch to call the Gemini API with the structured prompt.
+Once the standardized JSON data is received for all files, run a matching algorithm. This can be a simple nested loop that compares transactions.
+
+Return a JSON response to the frontend with the reconciled data.
+2. Frontend (public/ directory)
+index.html:
+A simple HTML form with <input type="file" multiple /> and a submit button.
+An empty div or table element to display the results.
+A status message area to provide user feedback (e.g., "Uploading...", "Processing...", "Done!").
+style.css:
+Apply a clean, minimal design.
+Use a responsive layout for mobile-friendliness.
+Style the buttons and the output table for readability.
+script.js:
+Add an event listener to the form's submit event.
+Prevent the default form submission.
+Use FormData to package the files.
+Use the fetch API to send the FormData to the /upload endpoint.
+Handle the fetch response. If successful, parse the JSON and dynamically build the HTML table to display the results.
+Display messages in the status area to keep the user informed.
+Example CSV Data
+To help the AI agent and for testing purposes, the app should be tested with these representative sample files. The column headers and data format are deliberately different.
+chase.csv
+"Trans Date","Description","Amount","Balance"
+"08/23/2025","Online Payment","50.00","2,500.00"
+"08/22/2025","COFFEE SHOP","8.50","2,550.00"
+"08/21/2025","Paycheck Deposit","1,500.00","2,558.50"
+citi.csv
+"Date","Payee","Debit","Credit"
+"2025-08-23","Utility Bill","100.00",""
+"2025-08-22","Online Shopping","75.25",""
+"2025-08-21","Paycheck","","1500.00"
+wells-fargo.csv
+"Posted Date","Trans Details","Withdrawal","Deposit"
+"23-AUG-2025","Utility Co.","100.00","0.00"
+"22-AUG-2025","E-Commerce Site","75.25","0.00"
+"21-AUG-2025","Payroll","0.00","1500.00"
