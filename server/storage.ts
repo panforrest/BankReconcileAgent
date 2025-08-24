@@ -9,17 +9,21 @@ export interface IStorage {
   getTransactionsBySessionId(sessionId: string): Promise<Transaction[]>;
   createReconciliationSession(session: InsertReconciliationSession): Promise<ReconciliationSession>;
   getReconciliationSession(id: string): Promise<ReconciliationSession | undefined>;
+  storeSessionTransactions(sessionId: string, transactions: any[]): Promise<void>;
+  getSessionTransactions(sessionId: string): Promise<any[]>;
 }
 
 export class MemStorage implements IStorage {
   private users: Map<string, User>;
   private transactions: Map<string, Transaction>;
   private reconciliationSessions: Map<string, ReconciliationSession>;
+  private sessionTransactions: Map<string, any[]>;
 
   constructor() {
     this.users = new Map();
     this.transactions = new Map();
     this.reconciliationSessions = new Map();
+    this.sessionTransactions = new Map();
   }
 
   async getUser(id: string): Promise<User | undefined> {
@@ -51,9 +55,10 @@ export class MemStorage implements IStorage {
   }
 
   async getTransactionsBySessionId(sessionId: string): Promise<Transaction[]> {
-    // In a real implementation, we'd filter by session ID
-    // For now, return all transactions
-    return Array.from(this.transactions.values());
+    return Array.from(this.transactions.values()).filter(
+      transaction => transaction.matchGroup?.includes(sessionId.slice(-8)) || 
+      transaction.createdAt && Math.abs(new Date().getTime() - transaction.createdAt.getTime()) < 3600000 // Last hour
+    );
   }
 
   async createReconciliationSession(insertSession: InsertReconciliationSession): Promise<ReconciliationSession> {
@@ -69,6 +74,14 @@ export class MemStorage implements IStorage {
 
   async getReconciliationSession(id: string): Promise<ReconciliationSession | undefined> {
     return this.reconciliationSessions.get(id);
+  }
+
+  async storeSessionTransactions(sessionId: string, transactions: any[]): Promise<void> {
+    this.sessionTransactions.set(sessionId, transactions);
+  }
+
+  async getSessionTransactions(sessionId: string): Promise<any[]> {
+    return this.sessionTransactions.get(sessionId) || [];
   }
 }
 

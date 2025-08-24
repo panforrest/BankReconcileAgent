@@ -68,6 +68,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         bankCount: bankCount.toString(),
       });
 
+      // Store processed transactions for this session
+      await storage.storeSessionTransactions(session.id, processedTransactions);
+
       // Format response for frontend
       const result = {
         summary: {
@@ -103,10 +106,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { sessionId } = req.params;
       
-      // In a real implementation, we would fetch transactions by session ID
-      // For now, we'll return a sample CSV structure
-      const csvContent = "Date,Description,Amount,Bank,Match Group,Status\n" +
-                        "2025-08-23,Sample Transaction,-100.00,Bank1,#001,Matched\n";
+      // Fetch the actual processed transactions for this session
+      const processedTransactions = await storage.getSessionTransactions(sessionId);
+      
+      if (processedTransactions.length === 0) {
+        return res.status(404).json({ message: "No transaction data found for this session" });
+      }
+
+      // Generate CSV using the reconciliation service function
+      const csvContent = generateCSVReport(processedTransactions);
       
       res.setHeader('Content-Type', 'text/csv');
       res.setHeader('Content-Disposition', 'attachment; filename="reconciled_transactions.csv"');
