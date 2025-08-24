@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-Bank Statement Reconciliation Agent</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-slate-50 font-sans">
+    <!-- Header -->
+    <header class="bg-white shadow-sm border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-6">
+                <div class="flex items-center">
+                    <i class="fas fa-balance-scale text-primary text-2xl mr-3"></i>
+                    <h1 class="text-2xl font-bold text-slate-900">Bank Statement Reconciliation</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <span class="text-sm text-slate-600">Powered by AI</span>
+                    <div class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Upload Section -->
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-8 mb-8">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl font-bold text-slate-900 mb-4">Upload Bank Statements</h2>
+                <p class="text-lg text-slate-600 max-w-2xl mx-auto">
+                    Upload multiple CSV files from different banks. Our AI will automatically parse, standardize, and reconcile your transactions.
+                </p>
+            </div>
+
+            <!-- File Upload -->
+            <form id="uploadForm" class="space-y-6">
+                <div class="border-2 border-dashed border-slate-300 rounded-lg p-8 text-center hover:border-primary transition-colors duration-200" id="dropzone">
+                    <div class="space-y-4">
+                        <div class="mx-auto w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center">
+                            <i class="fas fa-cloud-upload-alt text-primary text-2xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-semibold text-slate-900 mb-2">Drop your CSV files here</h3>
+                            <p class="text-slate-600 mb-4">or click to browse and select multiple files</p>
+                            <input type="file" id="fileInput" multiple accept=".csv" class="hidden">
+                            <button type="button" id="browseBtn" class="bg-primary hover:bg-blue-700 text-white font-medium py-3 px-6 rounded-lg transition-colors duration-200">
+                                <i class="fas fa-folder-open mr-2"></i>
+                                Browse Files
+                            </button>
+                        </div>
+                        <p class="text-sm text-slate-500">Supports CSV files from Chase, Citi, Wells Fargo, and other major banks</p>
+                    </div>
+                </div>
+
+                <!-- Selected Files Display -->
+                <div id="selectedFiles" class="hidden">
+                    <h4 class="font-semibold text-slate-900 mb-3">Selected Files</h4>
+                    <div id="fileList" class="space-y-2"></div>
+                </div>
+
+                <div class="flex justify-center">
+                    <button type="submit" id="processBtn" class="bg-success hover:bg-emerald-700 text-white font-semibold py-4 px-8 rounded-lg text-lg transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                        <i class="fas fa-cogs mr-2"></i>
+                        Process & Reconcile
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Status Section -->
+        <div id="statusSection" class="hidden bg-white rounded-xl shadow-sm border border-slate-200 p-8 mb-8">
+            <div class="text-center">
+                <div class="inline-flex items-center justify-center w-16 h-16 bg-blue-100 rounded-full mb-4">
+                    <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+                </div>
+                <h3 class="text-xl font-semibold text-slate-900 mb-2" id="statusTitle">Processing Bank Statements</h3>
+                <p class="text-slate-600 mb-6" id="statusMessage">Our AI is parsing and standardizing your data...</p>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div id="resultsSection" class="hidden space-y-8">
+            <!-- Summary Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                    <div class="flex items-center">
+                        <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mr-4">
+                            <i class="fas fa-file-alt text-primary text-xl"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm font-medium text-slate-600">Total Transactions</p>
+                            <p class="text-2xl font-bold text-slate-900" id="totalTransactions">0</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                    <div class="flex items-center">
+                        <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mr-4">
+                            <i class="fas fa-check-circle text-success text-xl"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm font-medium text-slate-600">Matched</p>
+                            <p class="text-2xl font-bold text-success" id="matchedTransactions">0</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                    <div class="flex items-center">
+                        <div class="w-12 h-12 bg-yellow-100 rounded-lg flex items-center justify-center mr-4">
+                            <i class="fas fa-exclamation-triangle text-yellow-600 text-xl"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm font-medium text-slate-600">Unmatched</p>
+                            <p class="text-2xl font-bold text-yellow-600" id="unmatchedTransactions">0</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                    <div class="flex items-center">
+                        <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mr-4">
+                            <i class="fas fa-building text-purple-600 text-xl"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm font-medium text-slate-600">Banks</p>
+                            <p class="text-2xl font-bold text-slate-900" id="bankCount">0</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results Table -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200">
+                <div class="px-6 py-4 border-b border-slate-200">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between">
+                        <h3 class="text-lg font-semibold text-slate-900 mb-4 sm:mb-0">Reconciliation Results</h3>
+                        <div class="flex items-center space-x-4">
+                            <!-- Filter Tabs -->
+                            <div class="flex bg-slate-100 rounded-lg p-1">
+                                <button class="filter-btn active px-4 py-2 text-sm font-medium bg-white text-slate-900 rounded-md shadow-sm transition-colors duration-200" data-filter="all">
+                                    All
+                                </button>
+                                <button class="filter-btn px-4 py-2 text-sm font-medium text-slate-600 hover:text-slate-900 rounded-md transition-colors duration-200" data-filter="matched">
+                                    Matched
+                                </button>
+                                <button class="filter-btn px-4 py-2 text-sm font-medium text-slate-600 hover:text-slate-900 rounded-md transition-colors duration-200" data-filter="unmatched">
+                                    Unmatched
+                                </button>
+                            </div>
+                            
+                            <button id="downloadBtn" class="bg-primary hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-lg transition-colors duration-200">
+                                <i class="fas fa-download mr-2"></i>
+                                Download CSV
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-slate-200">
+                        <thead class="bg-slate-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Status</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Date</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Description</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Amount</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Bank</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Match Group</th>
+                            </tr>
+                        </thead>
+                        <tbody id="transactionTableBody" class="bg-white divide-y divide-slate-200">
+                            <!-- Dynamic content will be inserted here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Error Section -->
+        <div id="errorSection" class="hidden bg-red-50 border border-red-200 rounded-xl p-6">
+            <div class="flex items-center">
+                <div class="flex-shrink-0">
+                    <i class="fas fa-exclamation-circle text-red-400 text-xl"></i>
+                </div>
+                <div class="ml-3">
+                    <h3 class="text-sm font-medium text-red-800">Processing Error</h3>
+                    <p class="mt-1 text-sm text-red-700" id="errorMessage">
+                        Unable to process the uploaded files. Please check the file formats and try again.
+                    </p>
+                </div>
+                <div class="ml-auto">
+                    <button id="retryBtn" class="bg-red-100 hover:bg-red-200 text-red-800 font-medium py-2 px-4 rounded-lg transition-colors duration-200">
+                        <i class="fas fa-redo mr-2"></i>
+                        Try Again
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="text-center text-sm text-slate-500">
+                <p>&copy; 2025 Bank Statement Reconciliation Agent. Secure AI-powered financial data processing.</p>
+                <p class="mt-2">
+                    <i class="fas fa-shield-alt mr-1"></i>
+                    Your data is processed temporarily and never permanently stored.
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
