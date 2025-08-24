@@ -69,6 +69,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
 
       // Store processed transactions for this session
+      console.log(`Storing ${processedTransactions.length} transactions for session ${session.id}`);
       await storage.storeSessionTransactions(session.id, processedTransactions);
 
       // Format response for frontend
@@ -107,7 +108,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { sessionId } = req.params;
       
       // Fetch the actual processed transactions for this session
+      console.log(`Fetching transactions for session ${sessionId}`);
       const processedTransactions = await storage.getSessionTransactions(sessionId);
+      console.log(`Found ${processedTransactions.length} transactions for session ${sessionId}`);
       
       if (processedTransactions.length === 0) {
         return res.status(404).json({ message: "No transaction data found for this session" });
